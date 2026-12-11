@@ -111,8 +111,8 @@ android {
 
     externalNativeBuild {
         cmake {
-            version "3.31.7"
-            path "CMakeLists.txt"
+            version = "3.31.7"
+            path = file("CMakeLists.txt")
         }
     }
 
