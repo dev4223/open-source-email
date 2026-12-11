@@ -11447,19 +11447,18 @@ public class FragmentMessages extends FragmentBase
                     if (account == null || account.protocol != EntityAccount.TYPE_IMAP)
                         return null;
 
-                    if (block_sender)
-                        EntityContact.update(context,
-                                message.account, message.identity, message.from,
-                                EntityContact.TYPE_JUNK, message.received);
-
                     EntityFolder junk = db.folder().getFolderByType(message.account, EntityFolder.JUNK);
                     if (junk == null)
                         throw new IllegalArgumentException(context.getString(R.string.title_no_junk_folder));
 
+                    if (block_sender)
+                        EntityContact.update(context,
+                                message.account, message.identity, message.from,
+                                EntityContact.TYPE_JUNK, message.received);
                     if (!message.folder.equals(junk.id)) {
                         EntityOperation.queue(context, message, EntityOperation.MOVE, junk.id, null, null, true);
 
-                        if (!Helper.isPlayStoreInstall()) {
+                        if (!Helper.isPlayStoreInstall() && false) {
                             List<EntityMessage> similar = db.message().getMessagesBySender(message.folder, message.sender);
                             if (similar != null)
                                 for (EntityMessage m : similar)

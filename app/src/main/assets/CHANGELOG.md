@@ -36,6 +36,28 @@ For support you can use [the contact form](https://contact.faircode.eu/?product=
 
 ### Next version (Work in progress)
 
+* Added Post Quantum Encryption only option (connection settings tab page)
+* Improved original message view scrolling
+* Small improvements and minor bug fixes
+* Bouncy Castle to [version 1.87](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/)
+* Updated [translations](https://crowdin.com/project/open-source-email)
+
+### 1.2343 2026-12-01 *
+
+* Fixed a regression
+* Small improvements and minor bug fixes
+* Updated [Public Suffix List](https://github.com/publicsuffix/list)
+
+### 1.2342 2026-11-26 *
+
+* Fixed S/MIME encrypt-only
+* Fixed searching for Xiaomi HyperOS 4
+* Hardened security
+* Small improvements and minor bug fixes
+* Updated [AndroidX](https://developer.android.com/jetpack/androidx/versions/all-channel)
+* Updated [Public Suffix List](https://github.com/publicsuffix/list)
+* Updated [translations](https://crowdin.com/project/open-source-email)
+
 ### 1.2341 2026-11-13 *
 
 * Small improvements and minor bug fixes

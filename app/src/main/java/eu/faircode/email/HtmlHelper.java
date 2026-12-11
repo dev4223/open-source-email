@@ -787,7 +787,7 @@ public class HtmlHelper {
                                 }
 
                                 if (bg == null) {
-                                    if (color != null && view)
+                                    if (color != null && view && hasLetterOrDigit(element.text()))
                                         color = adjustColor(dark, textColorPrimary, color);
                                 } else if (bg == Color.TRANSPARENT) {
                                     // Background color was suppressed because "no color"
@@ -2266,6 +2266,41 @@ public class HtmlHelper {
             return String.format("#%06X", rgb);
         else
             return String.format("#%06X%02X", rgb, alpha);
+    }
+
+    private static boolean hasLetterOrDigit(String text) {
+        for (int i = 0; i < text.length(); ) {
+            int codepoint = text.codePointAt(i);
+            int next = i + Character.charCount(codepoint);
+
+            // Keycap emoji begin with a digit, e.g. 1 + variation selector + keycap.
+            if (Character.isDigit(codepoint)) {
+                int afterDigit = next;
+                if (afterDigit < text.length() && text.charAt(afterDigit) == '\uFE0F')
+                    afterDigit++;
+                if (afterDigit < text.length() && text.charAt(afterDigit) == '\u20E3') {
+                    i = afterDigit + 1;
+                    continue;
+                }
+            }
+
+            // The information symbol is a Unicode letter, but is used as an icon.
+            if (codepoint == 0x2139) {
+                i = next;
+                continue;
+            }
+
+            // A variation selector marks the preceding character for emoji display.
+            if (next < text.length() && text.charAt(next) == '\uFE0F') {
+                i = next + 1;
+                continue;
+            }
+
+            if (Character.isLetterOrDigit(codepoint))
+                return true;
+            i = next;
+        }
+        return false;
     }
 
     private static Integer adjustColor(boolean dark, int textColorPrimary, Integer color) {
@@ -3838,13 +3873,24 @@ public class HtmlHelper {
                                 if (ssb.length() == 0 || ssb.charAt(ssb.length() - 1) != '\n')
                                     ssb.append("\n");
 
+                                int quoteEnd = ssb.length();
+                                Element lastParagraph = element.children().last();
+                                if (element.nextElementSibling() != null &&
+                                        lastParagraph != null &&
+                                        "true".equals(lastParagraph.attr("x-paragraph")) &&
+                                        !TextUtils.isEmpty(lastParagraph.text().replace('\u00a0', ' ').trim()) &&
+                                        quoteEnd - start >= 2 &&
+                                        ssb.charAt(quoteEnd - 1) == '\n' &&
+                                        ssb.charAt(quoteEnd - 2) == '\n')
+                                    quoteEnd--;
+
                                 if (hasBorder(element)) {
                                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P)
-                                        setSpan(ssb, new QuoteSpan(colorBlockquote), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                        setSpan(ssb, new QuoteSpan(colorBlockquote), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                     else
-                                        setSpan(ssb, new QuoteSpan(colorBlockquote, quoteStripe, quoteGap), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                        setSpan(ssb, new QuoteSpan(colorBlockquote, quoteStripe, quoteGap), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                 } else
-                                    setSpan(ssb, new IndentSpan(intentSize), start, ssb.length(), Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
+                                    setSpan(ssb, new IndentSpan(intentSize), start, quoteEnd, Spanned.SPAN_INCLUSIVE_EXCLUSIVE);
                                 break;
                             case "br":
                                 ssb.append('\n');
